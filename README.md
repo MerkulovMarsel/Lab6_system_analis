@@ -1,4 +1,4 @@
-# Lab 6 — Learning Platform
+# Lab 6 - Learning Platform
 
 ```bash
 docker compose up --build
@@ -6,7 +6,7 @@ docker compose up --build
 
 UI на **http://localhost:8090**. 
 
-
+Без докера(Java 21+ Maven PostgreSQL 15):
 
 ```bash
 mvn -DskipTests package
