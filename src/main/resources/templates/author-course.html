@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Edit course')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav(${user})}"></nav>
+
+<p><a href="/author">← Back to my courses</a></p>
+
+<div class="title-row">
+    <h2 th:text="${course.title}">Course</h2>
+    <form method="post" th:action="'/author/courses/' + ${course.id} + '/delete'">
+        <button class="danger" type="submit">Delete course</button>
+    </form>
+</div>
+<p class="muted" th:text="${course.description}">description</p>
+<p>Status: <span th:text="${course.status}">DRAFT</span></p>
+
+<p class="ok" th:if="${ok}" th:text="${ok}">ok</p>
+<p class="error" th:if="${error}" th:text="${error}">error</p>
+
+<h3>Materials</h3>
+<table>
+    <tr>
+        <th>#</th>
+        <th>Title</th>
+        <th>Label</th>
+        <th>Access</th>
+        <th>Status</th>
+        <th></th>
+    </tr>
+    <tr th:each="m : ${materials}">
+        <td th:text="${m.sortOrder}">1</td>
+        <td th:text="${m.title}">Material</td>
+        <td th:text="${m.label == null ? '-' : m.label}">-</td>
+        <td th:text="${m.access}">FREE</td>
+        <td th:text="${m.status}">DRAFT</td>
+        <td>
+            <form th:if="${m.status.name() == 'DRAFT'}" class="inline" method="post"
+                  th:action="'/author/materials/' + ${m.id} + '/publish'">
+                <button type="submit">Publish</button>
+            </form>
+            <form th:if="${m.status.name() == 'PUBLISHED'}" class="inline" method="post"
+                  th:action="'/author/materials/' + ${m.id} + '/archive'">
+                <button type="submit">Archive</button>
+            </form>
+        </td>
+    </tr>
+</table>
+
+<h3>Add a material</h3>
+<form method="post" th:action="'/author/courses/' + ${course.id} + '/materials'">
+    Title: <input type="text" name="title" size="50" required><br>
+    Label: <input type="text" name="label" size="30"><br>
+    Access:
+    <select name="access">
+        <option value="FREE">FREE</option>
+        <option value="PAID">PAID</option>
+    </select><br>
+    Content: <input type="text" name="content" size="80"><br>
+    <button type="submit">Create material</button>
+</form>
+</body>
+</html>

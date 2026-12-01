@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Admin')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav(${user})}"></nav>
+
+<h2>Admin</h2>
+
+<p class="ok" th:if="${ok}" th:text="${ok}">ok</p>
+<p class="error" th:if="${error}" th:text="${error}">error</p>
+
+<h3>Subscription requests</h3>
+<table th:if="${!requests.isEmpty()}">
+    <tr>
+        <th>#</th>
+        <th>User</th>
+        <th>Course</th>
+        <th>Approve (start, end)</th>
+        <th></th>
+    </tr>
+    <tr th:each="s : ${requests}">
+        <td th:text="${s.id}">1</td>
+        <td th:text="${s.user.fullName}">User</td>
+        <td th:text="${s.course.title}">Course</td>
+        <td>
+            <form class="inline" method="post" th:action="'/admin/subscriptions/' + ${s.id} + '/approve'">
+                <input type="date" name="dateStart" th:value="${defaultStart}">
+                <input type="date" name="dateEnd" th:value="${defaultEnd}">
+                <button type="submit">Approve</button>
+            </form>
+        </td>
+        <td>
+            <form class="inline" method="post" th:action="'/admin/subscriptions/' + ${s.id} + '/reject'">
+                <button type="submit">Reject</button>
+            </form>
+        </td>
+    </tr>
+</table>
+
+<h3>Users</h3>
+<table>
+    <tr>
+        <th>Login</th>
+        <th>Full name</th>
+        <th>Role</th>
+        <th>Status</th>
+        <th>Change role</th>
+        <th></th>
+    </tr>
+    <tr th:each="u : ${users}">
+        <td th:text="${u.login}">login</td>
+        <td th:text="${u.fullName}">name</td>
+        <td th:text="${u.role.name}">role</td>
+        <td th:text="${u.status}">ACTIVE</td>
+        <td>
+            <form class="inline" method="post" th:action="'/admin/users/' + ${u.id} + '/role'">
+                <select name="role">
+                    <option th:selected="${u.role.name == 'User'}" value="User">User</option>
+                    <option th:selected="${u.role.name == 'Author'}" value="Author">Author</option>
+                    <option th:selected="${u.role.name == 'Administrator'}" value="Administrator">Administrator</option>
+                </select>
+                <button type="submit">Set</button>
+            </form>
+        </td>
+        <td>
+            <form class="inline" method="post" th:action="'/admin/users/' + ${u.id} + '/status'">
+                <input type="hidden" name="status" th:value="${u.status.name() == 'ACTIVE' ? 'BLOCKED' : 'ACTIVE'}">
+                <button type="submit"
+                        th:text="${u.status.name() == 'ACTIVE' ? 'Block' : 'Unblock'}">Block</button>
+            </form>
+        </td>
+    </tr>
+</table>
+
+<h3>Courses</h3>
+<table>
+    <tr>
+        <th>#</th>
+        <th>Title</th>
+        <th>Author</th>
+        <th>Status</th>
+        <th></th>
+    </tr>
+    <tr th:each="c : ${courses}">
+        <td th:text="${c.id}">1</td>
+        <td><a th:href="'/courses/' + ${c.id}" th:text="${c.title}">Course</a></td>
+        <td th:text="${c.author.fullName}">Author</td>
+        <td th:text="${c.status}">PUBLISHED</td>
+        <td>
+            <form class="inline" method="post"
+                  th:action="'/admin/courses/' + ${c.id} + '/delete'">
+                <button class="danger" type="submit">Delete</button>
+            </form>
+        </td>
+    </tr>
+</table>
+
+<h3>Event journal (last 50)</h3>
+<table>
+    <tr>
+        <th>When</th>
+        <th>User</th>
+        <th>Type</th>
+        <th>Details</th>
+    </tr>
+    <tr th:each="e : ${journal}">
+        <td th:text="${#temporals.format(e.eventDate, 'yyyy-MM-dd HH:mm')}">2026-01-01 10:00</td>
+        <td th:text="${e.user == null ? '-' : e.user.login}">user</td>
+        <td th:text="${e.eventType}">ACCESS_GRANTED</td>
+        <td th:text="${e.details}">details</td>
+    </tr>
+</table>
+</body>
+</html>

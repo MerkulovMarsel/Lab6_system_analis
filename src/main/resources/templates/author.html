@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Author tools')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav(${user})}"></nav>
+
+<h2>Author tools — my courses</h2>
+
+<p class="ok" th:if="${ok}" th:text="${ok}">ok</p>
+<p class="error" th:if="${error}" th:text="${error}">error</p>
+
+<h3>Create a course</h3>
+<form method="post" action="/author/courses">
+    Title: <input type="text" name="title" size="50" required><br>
+    Description: <input type="text" name="description" size="70"><br>
+    <button type="submit">Create</button>
+</form>
+
+<h3>My courses</h3>
+<table th:if="${!courses.isEmpty()}">
+    <tr>
+        <th>Title</th>
+        <th>Status</th>
+        <th></th>
+        <th></th>
+    </tr>
+    <tr th:each="c : ${courses}">
+        <td><a th:href="'/author/courses/' + ${c.id}" th:text="${c.title}">Course</a></td>
+        <td th:text="${c.status}">DRAFT</td>
+        <td>
+            <form th:if="${c.status.name() == 'DRAFT'}" class="inline" method="post"
+                  th:action="'/author/courses/' + ${c.id} + '/publish'">
+                <button type="submit">Publish</button>
+            </form>
+        </td>
+        <td><a th:href="'/courses/' + ${c.id}">View as reader</a></td>
+    </tr>
+</table>
+</body>
+</html>

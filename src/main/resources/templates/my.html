@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('My subscriptions')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav(${user})}"></nav>
+
+<h2>My subscriptions</h2>
+
+<p class="ok" th:if="${ok}" th:text="${ok}">ok</p>
+<p class="error" th:if="${error}" th:text="${error}">error</p>
+
+<table th:if="${!subscriptions.isEmpty()}">
+    <tr>
+        <th>Course</th>
+        <th>Start</th>
+        <th>End</th>
+        <th>Status</th>
+        <th></th>
+    </tr>
+    <tr th:each="s : ${subscriptions}">
+        <td><a th:href="'/courses/' + ${s.course.id}" th:text="${s.course.title}">Course</a></td>
+        <td th:text="${s.dateStart}">start</td>
+        <td th:text="${s.dateEnd}">end</td>
+        <td th:text="${s.status}">ACTIVE</td>
+        <td>
+            <form th:if="${s.status.name() != 'CANCELLED'}" class="inline" method="post"
+                  th:action="'/subscriptions/' + ${s.id} + '/cancel'">
+                <button type="submit">Cancel</button>
+            </form>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

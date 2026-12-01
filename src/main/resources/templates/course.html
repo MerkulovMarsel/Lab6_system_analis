@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Course')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav(${user})}"></nav>
+
+<h2 th:text="${course.title}">Course</h2>
+<p class="muted" th:text="${course.description}">description</p>
+<p>Author: <span th:text="${course.author.fullName}">author</span>,
+    rating: <span th:text="${#numbers.formatDecimal(avgRating, 1, 1)}">5.0</span></p>
+
+<p class="ok" th:if="${ok}" th:text="${ok}">ok</p>
+<p class="error" th:if="${error}" th:text="${error}">error</p>
+
+<form th:if="${user != null and canSubscribe and mySubscription == null}" method="post" th:action="'/courses/' + ${course.id} + '/subscribe'">
+    <button type="submit">Request access</button>
+</form>
+<p th:if="${user != null and canSubscribe and mySubscription != null and mySubscription.status.name() == 'REQUESTED'}" class="muted">
+    Access request is pending approval.
+</p>
+<p th:if="${user != null and canSubscribe and mySubscription != null and mySubscription.status.name() == 'ACTIVE'}" class="ok">
+    Active subscription until <span th:text="${mySubscription.dateEnd}">2026-12-31</span>.
+</p>
+<p th:if="${user != null and !canSubscribe}" class="muted">
+    You are the author of this course (or an administrator) — full access without a subscription.
+</p>
+
+<h3>Materials</h3>
+<table>
+    <tr>
+        <th>#</th>
+        <th>Title</th>
+        <th>Label</th>
+        <th>Access</th>
+        <th>Status</th>
+        <th></th>
+    </tr>
+    <tr th:each="m : ${materials}">
+        <td th:text="${m.sortOrder}">1</td>
+        <td th:text="${m.title}">Material</td>
+        <td th:text="${m.label == null ? '-' : m.label}">-</td>
+        <td th:text="${m.access}">FREE</td>
+        <td th:text="${m.status}">PUBLISHED</td>
+        <td><a th:href="'/materials/' + ${m.id}">Read</a></td>
+    </tr>
+</table>
+
+<h3>Reviews</h3>
+<table>
+    <tr>
+        <th>User</th>
+        <th>Rating</th>
+        <th>Comment</th>
+    </tr>
+    <tr th:each="r : ${reviews}">
+        <td th:text="${r.user.fullName}">User</td>
+        <td th:text="${r.rating}">5</td>
+        <td th:text="${r.comment}">comment</td>
+    </tr>
+</table>
+
+<div th:if="${user != null and canReview}">
+    <h3>Add a review</h3>
+    <form method="post" th:action="'/courses/' + ${course.id} + '/reviews'">
+        Rating:
+        <select name="rating">
+            <option value="5">5</option>
+            <option value="4">4</option>
+            <option value="3">3</option>
+            <option value="2">2</option>
+            <option value="1">1</option>
+        </select><br>
+        <input type="text" name="comment" size="60"><br>
+        <button type="submit">Add review</button>
+    </form>
+</div>
+</body>
+</html>

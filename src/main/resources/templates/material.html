@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Material')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav(${user})}"></nav>
+
+<p class="error" th:if="${error}" th:text="${error}">error</p>
+
+<p th:if="${material != null}"><a th:href="'/courses/' + ${material.course.id}">← Back to course</a></p>
+
+<h2 th:if="${material != null}" th:text="${material.title}">Material</h2>
+
+<pre th:if="${content != null}" th:text="${content}">content</pre>
+</body>
+</html>

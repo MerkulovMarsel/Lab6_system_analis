@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Login')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav(${user})}"></nav>
+
+<h2>Login</h2>
+
+<p class="error" th:if="${error}" th:text="${error}">error</p>
+
+<form method="post" action="/login">
+    <table>
+        <tr><td>Login or email:</td><td><input type="text" name="login" required></td></tr>
+        <tr><td>Password:</td><td><input type="password" name="password" required></td></tr>
+        <tr><td></td><td><button type="submit">Login</button></td></tr>
+    </table>
+</form>
+
+<p>No account? <a href="/register">Register</a></p>
+
+<p class="muted">Demo accounts:<br>
+    admin / admin123 — Administrator<br>
+    author / author123 — Author<br>
+    student / student123 — User (student)</p>
+</body>
+</html>
